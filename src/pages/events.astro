@@ -37,7 +37,8 @@ const schema = upcoming.map((e) => ({
   <section class="band" aria-labelledby="up-title">
     <div class="wrap section">
       <h2 id="up-title" style="margin-bottom: 32px;">Upcoming</h2>
-      {seriesLeft >= 2 && (
+      {/* The bundle is sold on the Part I ticket page, so only show it while all three parts are still ahead */}
+      {seriesLeft >= 3 && (
         <div class="series-banner">
           <div class="stack" style="gap: 6px;">
             <p class="eyebrow" style="font-size: 12px;">Save with the bundle</p>

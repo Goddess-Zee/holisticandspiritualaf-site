@@ -188,20 +188,6 @@ export const courses = [
 // Images for new classes load straight from Eventbrite.
 export const events = [
   {
-    title: 'Tarot & The Language of Intuition',
-    series: 'Divination Series · Part I',
-    kind: 'Divination workshop · Online',
-    date: 'Sunday, November 22, 2026',
-    time: '12:00–2:30 PM EST',
-    startISO: '2026-11-22T12:00:00-05:00',
-    endISO: '2026-11-22T14:30:00-05:00',
-    price: '$27',
-    href: 'https://www.eventbrite.com/e/2003857039347?aff=oddtdtcreator',
-    image: '/images/events/tarot-language-of-intuition.webp',
-    blurb:
-      'Learn tarot basics and practice beginner-friendly readings in small breakout groups. No experience needed.',
-  },
-  {
     title: 'Pendulum Dowsing & Intuition',
     series: 'Divination Series · Part II',
     kind: 'Divination workshop · Online',
