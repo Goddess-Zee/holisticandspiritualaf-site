@@ -27,9 +27,10 @@ const {
 } = Astro.props;
 // Brand suffix only when the whole title stays near Google's ~60-character display limit
 const pageTitle = !title ? `${site.name}: ${site.tagline}` : title.length <= 36 ? `${title} | ${site.name}` : title;
-const canonical = new URL(Astro.url.pathname, site.url).href;
+// Astro builds about.html, but the public address is /about: drop the extension (and /index on the home page)
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/^\/index$/, '/').replace(/(.)\/$/, '$1');
+const canonical = new URL(path, site.url).href;
 const ogImage = new URL(image, site.url).href;
-const path = Astro.url.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1');
 const isHere = (href: string) => path === href || (href !== '/' && path.startsWith(href + '/'));
 
 const baseSchema: Record<string, unknown>[] = [
