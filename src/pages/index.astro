@@ -88,19 +88,19 @@ const schema = [
   </section>
 
   <section class="band" aria-labelledby="pod-title">
-    <div class="wrap section split">
+    <div class="wrap section split" data-live-latest data-prefix="New episode">
       <Img src={latest.image ?? artwork} alt={`Cover art for ${latest.title}`} label="[Episode cover art]"
         style="border-radius: 16px; aspect-ratio: 1 / 1; width: 100%; object-fit: cover;" />
       <div class="stack" style="gap: 22px;">
-        <p class="eyebrow">New episode · {formatDate(latest.date)}</p>
-        <h2 id="pod-title" style="font-size: clamp(32px, 4vw, 48px);">{latest.number ? `Ep. ${latest.number}: ` : ''}{shortTitle(latest.title)}</h2>
-        {latest.summary && <p class="soft">{latest.summary}</p>}
-        {latest.audio && (
+        <p class="eyebrow" data-l="meta">New episode · {formatDate(latest.date)}</p>
+        <h2 id="pod-title" data-l="title" style="font-size: clamp(32px, 4vw, 48px);">{latest.number ? `Ep. ${latest.number}: ` : ''}{shortTitle(latest.title)}</h2>
+        <p class="soft" data-l="summary" hidden={!latest.summary}>{latest.summary}</p>
+        <div data-l="action">{latest.audio && (
           <div class="player"><audio controls preload="none" src={latest.audio} aria-label={`Play ${latest.title}`}></audio></div>
-        )}
+        )}</div>
         <div class="pills">{listen.map((l) => <a class="pill" href={l.href} rel="noopener">{l.label}</a>)}</div>
         <div class="btns" style="gap: 24px;">
-          <a href="/podcast">All {count} episodes →</a>
+          <a href="/podcast">All <span data-live-count>{count}</span> episodes →</a>
           <a href="/be-a-guest">Be a guest on the podcast →</a>
         </div>
       </div>
@@ -195,3 +195,13 @@ const schema = [
     </div>
   </section>
 </Base>
+
+<script>
+  import { loadLive, fillLatest, fillCounts } from '../scripts/live-podcast';
+
+  loadLive().then((live) => {
+    if (!live) return;
+    document.querySelectorAll<HTMLElement>('[data-live-latest]').forEach((root) => fillLatest(root, live.episodes[0], live.artwork));
+    fillCounts(live.episodes);
+  });
+</script>

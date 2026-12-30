@@ -32,23 +32,23 @@ const schema = [
       <p class="eyebrow">The Holistic and Spiritual AF Podcast</p>
       <h1>Candid conversations for the <em>soul work</em></h1>
       <p class="lede">{podcast.about}</p>
-      <p class="mute" style="font-size: 15px;">{count} episodes · {podcast.downloads} downloads · {podcast.schedule}</p>
+      <p class="mute" style="font-size: 15px;"><span data-live-count>{count}</span> episodes · {podcast.downloads} downloads · {podcast.schedule}</p>
       {listen.length > 0 && <div class="pills">{listen.map((l) => <a class="pill" href={l.href} rel="noopener">{l.label}</a>)}</div>}
     </div>
   </section>
 
   <section class="band" aria-labelledby="latest-title">
-    <div class="wrap section split">
+    <div class="wrap section split" data-live-latest data-prefix="Latest episode" data-duration="yes" data-button="yes">
       <Img src={latest.image ?? artwork} alt={`Cover art for ${latest.title}`} label="[Episode cover art]" loading="eager"
         style="border-radius: 16px; aspect-ratio: 1 / 1; width: 100%; object-fit: cover;" />
       <div class="stack" style="gap: 20px;">
-        <p class="eyebrow">Latest episode · {formatDate(latest.date)}{latest.seconds ? ` · ${formatDuration(latest.seconds)}` : ''}</p>
-        <h2 id="latest-title" style="font-size: clamp(32px, 4vw, 48px);">{latest.number ? `Ep. ${latest.number}: ` : ''}{shortTitle(latest.title)}</h2>
-        {latest.summary && <p class="soft">{latest.summary}</p>}
-        {latest.audio
+        <p class="eyebrow" data-l="meta">Latest episode · {formatDate(latest.date)}{latest.seconds ? ` · ${formatDuration(latest.seconds)}` : ''}</p>
+        <h2 id="latest-title" data-l="title" style="font-size: clamp(32px, 4vw, 48px);">{latest.number ? `Ep. ${latest.number}: ` : ''}{shortTitle(latest.title)}</h2>
+        <p class="soft" data-l="summary" hidden={!latest.summary}>{latest.summary}</p>
+        <div data-l="action">{latest.audio
           ? <div class="player"><audio controls preload="none" src={latest.audio} aria-label={`Play ${latest.title}`}></audio></div>
-          : <div><a class="btn btn-gold" href={latest.link} rel="noopener">Listen to the episode</a></div>}
-        <a href={latest.link} rel="noopener">Full show notes on Podbean →</a>
+          : <div><a class="btn btn-gold" href={latest.link} rel="noopener">Listen to the episode</a></div>}</div>
+        <a data-l="notes" href={latest.link} rel="noopener">Full show notes on Podbean →</a>
       </div>
     </div>
   </section>
@@ -110,8 +110,10 @@ const schema = [
 </Base>
 
 <script>
+  import { loadLive, fillLatest, fillList, fillCounts } from '../scripts/live-podcast';
+
   const list = document.getElementById('ep-list')!;
-  const items = Array.from(list.querySelectorAll<HTMLLIElement>('li.ep'));
+  let items = Array.from(list.querySelectorAll<HTMLLIElement>('li.ep'));
   const search = document.getElementById('ep-search') as HTMLInputElement;
   const status = document.getElementById('ep-status')!;
   const empty = document.getElementById('ep-empty')!;
@@ -155,5 +157,16 @@ const schema = [
   document.getElementById('mini-close')!.addEventListener('click', () => {
     audio.pause();
     mini.hidden = true;
+  });
+
+  // Swap in the live Podbean feed (new episodes + current show cover) once it arrives.
+  loadLive().then((live) => {
+    if (!live) return;
+    const [newest, ...older] = live.episodes;
+    document.querySelectorAll<HTMLElement>('[data-live-latest]').forEach((root) => fillLatest(root, newest, live.artwork));
+    fillList(list, older);
+    items = Array.from(list.querySelectorAll<HTMLLIElement>('li.ep'));
+    fillCounts(live.episodes);
+    apply();
   });
 </script>

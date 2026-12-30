@@ -16,7 +16,7 @@ npm run build    # outputs to dist/
 |---|---|
 | Brand name, nav, social links, sessions & prices, books, courses, events, meditations, MailerLite IDs | `src/data/site.ts` |
 | Essays (one markdown file each) | `src/content/writings/` |
-| Podcast episodes | Pulled from the Podbean feed at build time (`src/lib/podcast.ts`); `src/data/episodes-snapshot.json` is the backup if the feed is down |
+| Podcast episodes | Pulled from the Podbean feed at build time (`src/lib/podcast.ts`), then refreshed live in the browser from `/api/podcast` (`netlify/functions/podcast-feed.mts`, cached ~30 min), so new episodes and a new show cover appear without a rebuild. `src/data/episodes-snapshot.json` is the backup if the feed is down |
 | Colors, fonts, layout | `src/styles/global.css` |
 | Old GoDaddy URL redirects | `public/_redirects` |
 | Images | `public/images/<page>/` — a missing image shows a labelled placeholder |

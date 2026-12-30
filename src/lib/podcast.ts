@@ -68,18 +68,40 @@ export function parseFeed(xml: string): Episode[] {
   });
 }
 
+// Podbean can refuse or stall requests that don't look like a podcast app, so ask politely and try twice.
+export async function fetchFeed(url = podcast.feedUrl, tries = 2): Promise<string> {
+  let last: unknown;
+  for (let i = 0; i < tries; i++) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 20000);
+    try {
+      const res = await fetch(url, {
+        signal: ctrl.signal,
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; HolisticAndSpiritualAF-Site/1.0; +https://holisticandspiritualaf.com)',
+          Accept: 'application/rss+xml, application/xml;q=0.9, */*;q=0.8',
+        },
+      });
+      if (!res.ok) throw new Error(`Feed HTTP ${res.status}`);
+      return await res.text();
+    } catch (err) {
+      last = err;
+      if (i < tries - 1) await new Promise((r) => setTimeout(r, 2000));
+    } finally {
+      clearTimeout(t);
+    }
+  }
+  throw last;
+}
+
 export async function getEpisodes(): Promise<Episode[]> {
   if (cache) return cache;
   try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 15000);
-    const res = await fetch(podcast.feedUrl, { signal: ctrl.signal });
-    clearTimeout(t);
-    if (!res.ok) throw new Error(`Feed HTTP ${res.status}`);
-    cache = parseFeed(await res.text());
+    cache = parseFeed(await fetchFeed());
     if (!cache.length) throw new Error('Feed had no items');
+    console.log(`[podcast] Loaded ${cache.length} episodes from Podbean (newest: ${cache[0].title})`);
   } catch (err) {
-    console.warn('[podcast] Feed unavailable, using snapshot:', (err as Error).message);
+    console.warn('[podcast] ⚠️ PODBEAN FEED UNAVAILABLE — using the October 2026 snapshot. The page will load fresh episodes in the browser instead. Reason:', (err as Error).message);
     cache = fallback;
   }
   return cache;
@@ -91,23 +113,7 @@ export async function getShowArtwork(): Promise<string> {
   return showArtwork ?? podcast.artwork;
 }
 
-export const episodeCount = (eps: Episode[]) => eps.reduce((m, e) => Math.max(m, e.number ?? 0), 0) || eps.length;
+export { episodeCount, formatDate, formatDuration, shortTitle, isSolo } from './podcast-format';
 
-export const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
-
-export const formatDuration = (s?: number) => {
-  if (!s) return '';
-  const h = Math.floor(s / 3600);
-  const m = Math.round((s % 3600) / 60);
-  return h ? `${h} hr ${m} min` : `${m || 1} min`;
-};
-
-export const shortTitle = (t: string) =>
-  t
-    .replace(/^(ep\.?|episode)\s*[:;.]?\s*\d+\s*[:.\-–]?\s*/i, '')
-    .replace(/\s*(w\/|with)\s*Goddess Zee\s*$/i, '')
-    .replace(/^[”"]|[”"]$/g, '')
-    .trim();
-
-export const isSolo = (t: string) => /goddess zee\s*$/i.test(t.trim());
+// The show cover from the most recently parsed feed (used by the live episodes function).
+export const feedArtwork = () => showArtwork;
